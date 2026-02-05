@@ -1,0 +1,27 @@
+# Go build artifacts
+bin/
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+
+# Go module cache (if vendoring)
+vendor/
+
+# IDE/editor
+.DS_Store
+.vscode/
+.idea/
+
+# Environment
+.env
+
+# Generated binary name
+gateway-manager
+
+# Archives
+*.zip
+*.tar
+*.gz
+

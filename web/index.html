@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gateway Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .active-nav {
+            background-color: #f3f4f6;
+            color: #4f46e5;
+            border-right: 3px solid #4f46e5;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .slide-in {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .scale-up {
+            animation: scaleUp 0.2s ease-out forwards;
+        }
+        @keyframes scaleUp {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .hover-scale {
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .hover-scale:hover {
+            transform: scale(1.02);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c7c7c7; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8; 
+        }
+    </style>
+</head>
+<body class="bg-gray-50 h-screen flex flex-col font-sans text-gray-700">
+
+    <!-- Top Navigation -->
+    <header class="bg-white shadow-sm z-20 border-b border-gray-200">
+        <div class="flex items-center justify-between px-6 py-3">
+            <div class="flex items-center space-x-4">
+                <div class="bg-indigo-600 text-white p-2 rounded-lg shadow-lg">
+                    <i class="fas fa-network-wired text-xl"></i>
+                </div>
+                <span class="text-xl font-bold text-gray-800 tracking-tight" data-i18n="app_title">API Gateway</span>
+            </div>
+            <div class="flex items-center space-x-6">
+                <!-- Language Toggle -->
+                <button onclick="toggleLanguage()" class="flex items-center space-x-2 text-gray-600 hover:text-indigo-600 transition-colors focus:outline-none">
+                    <i class="fas fa-globe"></i>
+                    <span id="lang-display" class="text-sm font-medium">EN</span>
+                </button>
+                
+                <div class="h-6 w-px bg-gray-300"></div>
+
+                <div class="flex items-center space-x-3">
+                    <div class="text-sm font-medium text-gray-700" id="user-display">Admin</div>
+                    <button onclick="logout()" class="p-2 rounded-full hover:bg-red-50 text-gray-500 hover:text-red-600 transition-colors duration-200" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white shadow-lg z-10 flex flex-col border-r border-gray-200">
+            <nav class="flex-1 py-6 space-y-1 px-3">
+                <a href="#" onclick="showSection('dashboard')" id="nav-dashboard" class="flex items-center px-4 py-3 rounded-lg text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 transition-all duration-200 group active-nav">
+                    <i class="fas fa-tachometer-alt w-6 group-hover:scale-110 transition-transform"></i>
+                    <span class="font-medium" data-i18n="nav_dashboard">Dashboard</span>
+                </a>
+                <a href="#" onclick="showSection('routes')" id="nav-routes" class="flex items-center px-4 py-3 rounded-lg text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 transition-all duration-200 group">
+                    <i class="fas fa-route w-6 group-hover:scale-110 transition-transform"></i>
+                    <span class="font-medium" data-i18n="nav_routes">Routes</span>
+                </a>
+                <a href="#" onclick="showSection('apis')" id="nav-apis" class="flex items-center px-4 py-3 rounded-lg text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 transition-all duration-200 group">
+                    <i class="fas fa-code w-6 group-hover:scale-110 transition-transform"></i>
+                    <span class="font-medium" data-i18n="nav_apis">API Management</span>
+                </a>
+                <a href="#" onclick="showSection('users')" id="nav-users" class="flex items-center px-4 py-3 rounded-lg text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 transition-all duration-200 group">
+                    <i class="fas fa-users w-6 group-hover:scale-110 transition-transform"></i>
+                    <span class="font-medium" data-i18n="nav_users">Users</span>
+                </a>
+                <a href="#" onclick="showSection('services')" id="nav-services" class="flex items-center px-4 py-3 rounded-lg text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 transition-all duration-200 group">
+                    <i class="fas fa-server w-6 group-hover:scale-110 transition-transform"></i>
+                    <span class="font-medium" data-i18n="nav_services">Services</span>
+                </a>
+                <a href="#" onclick="showSection('deployments')" id="nav-deployments" class="flex items-center px-4 py-3 rounded-lg text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 transition-all duration-200 group">
+                    <i class="fas fa-rocket w-6 group-hover:scale-110 transition-transform"></i>
+                    <span class="font-medium" data-i18n="nav_deployments">Deployments</span>
+                </a>
+                <a href="#" onclick="showSection('settings')" id="nav-settings" class="flex items-center px-4 py-3 rounded-lg text-gray-600 hover:bg-indigo-50 hover:text-indigo-600 transition-all duration-200 group">
+                    <i class="fas fa-cog w-6 group-hover:scale-110 transition-transform"></i>
+                    <span class="font-medium" data-i18n="nav_settings">Settings</span>
+                </a>
+            </nav>
+            <div class="p-4 border-t bg-gray-50">
+                <div class="text-xs text-gray-400 text-center font-mono">v1.1.0 Build 2026</div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto p-8 bg-gray-50 relative">
+            
+            <!-- Dashboard Section -->
+            <div id="section-dashboard" class="space-y-6 fade-in">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold text-gray-800" data-i18n="dashboard_title">Global Statistics</h2>
+                    <div class="flex space-x-2">
+                        <button onclick="fetchStats()" class="p-2 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-50 text-gray-600 hover:text-indigo-600 transition-all active:scale-95">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-blue-500 hover:shadow-lg transition-shadow duration-300 hover-scale">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm font-medium text-gray-500" data-i18n="stat_total">Total Requests</p>
+                                <h3 class="text-3xl font-bold text-gray-800 mt-2" id="stat-total">0</h3>
+                            </div>
+                            <div class="p-3 bg-blue-50 rounded-lg text-blue-600">
+                                <i class="fas fa-globe text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-green-500 hover:shadow-lg transition-shadow duration-300 hover-scale">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm font-medium text-gray-500" data-i18n="stat_success">Success (2xx)</p>
+                                <h3 class="text-3xl font-bold text-gray-800 mt-2" id="stat-2xx">0</h3>
+                            </div>
+                            <div class="p-3 bg-green-50 rounded-lg text-green-600">
+                                <i class="fas fa-check-circle text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-yellow-500 hover:shadow-lg transition-shadow duration-300 hover-scale">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm font-medium text-gray-500" data-i18n="stat_client_err">Client Errors (4xx)</p>
+                                <h3 class="text-3xl font-bold text-gray-800 mt-2" id="stat-4xx">0</h3>
+                            </div>
+                            <div class="p-3 bg-yellow-50 rounded-lg text-yellow-600">
+                                <i class="fas fa-exclamation-triangle text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-red-500 hover:shadow-lg transition-shadow duration-300 hover-scale">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm font-medium text-gray-500" data-i18n="stat_server_err">Server Errors (5xx)</p>
+                                <h3 class="text-3xl font-bold text-gray-800 mt-2" id="stat-5xx">0</h3>
+                            </div>
+                            <div class="p-3 bg-red-50 rounded-lg text-red-600">
+                                <i class="fas fa-bomb text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Area -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-xl shadow-sm p-6 hover:shadow-md transition-shadow">
+                        <h3 class="text-lg font-bold text-gray-800 mb-6" data-i18n="chart_status_dist">Request Status Distribution</h3>
+                        <div class="h-64 relative">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6 hover:shadow-md transition-shadow">
+                         <h3 class="text-lg font-bold text-gray-800 mb-6" data-i18n="chart_traffic_trend">Traffic Trend</h3>
+                         <div class="h-64 flex items-center justify-center text-gray-400 bg-gray-50 rounded-lg border-2 border-dashed border-gray-200">
+                            <p data-i18n="chart_no_data">Traffic history chart requires time-series data</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Routes Section -->
+            <div id="section-routes" class="space-y-6 hidden fade-in">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold text-gray-800" data-i18n="routes_title">Route Management</h2>
+                    <button onclick="document.getElementById('add-modal').classList.remove('hidden')" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-all shadow-md hover:shadow-lg flex items-center space-x-2 active:scale-95 transform">
+                        <i class="fas fa-plus"></i>
+                        <span data-i18n="btn_new_route">New Route</span>
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200">
+                    <div class="p-4 border-b bg-gray-50 flex justify-between items-center">
+                        <div class="relative w-72">
+                            <input type="text" id="route-search" class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all shadow-sm">
+                            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_id">ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_path">Path</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_target">Target URL</th>
+                                <th class="px-6 py-3 text-right text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="route-table-body" class="bg-white divide-y divide-gray-200">
+                            <!-- Rows will be injected here -->
+                        </tbody>
+                    </table>
+                    <div id="empty-state" class="hidden p-12 text-center text-gray-500">
+                        <div class="bg-gray-100 rounded-full h-20 w-20 flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-inbox text-3xl text-gray-400"></i>
+                        </div>
+                        <p data-i18n="no_routes">No routes found.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- APIs Section -->
+            <div id="section-apis" class="space-y-6 hidden fade-in">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold text-gray-800" data-i18n="apis_title">API Management</h2>
+                    <button onclick="document.getElementById('api-modal').classList.remove('hidden'); document.getElementById('api-form').reset(); document.getElementById('api-id').value='';" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-all shadow-md hover:shadow-lg flex items-center space-x-2 active:scale-95 transform">
+                        <i class="fas fa-plus"></i>
+                        <span data-i18n="btn_new_api">New API</span>
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_name">Name</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_method">Method</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_path">Path</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_status">Status</th>
+                                <th class="px-6 py-3 text-right text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="api-table-body" class="bg-white divide-y divide-gray-200"></tbody>
+                    </table>
+                     <div id="api-empty-state" class="hidden p-12 text-center text-gray-500">
+                        <div class="bg-gray-100 rounded-full h-20 w-20 flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-code text-3xl text-gray-400"></i>
+                        </div>
+                        <p data-i18n="no_apis">No APIs found.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Section -->
+            <div id="section-users" class="space-y-6 hidden fade-in">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold text-gray-800" data-i18n="users_title">User Management</h2>
+                    <button onclick="openUserModal()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-all shadow-md hover:shadow-lg flex items-center space-x-2 active:scale-95 transform">
+                        <i class="fas fa-plus"></i>
+                        <span data-i18n="btn_add_user">Add User</span>
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_id">ID</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_username">Username</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_role">Role</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_created_at">Created At</th>
+                                <th class="px-6 py-3 text-right text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body" class="bg-white divide-y divide-gray-200"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Services Section -->
+            <div id="section-services" class="space-y-6 hidden fade-in">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold text-gray-800" data-i18n="services_title">Service Management</h2>
+                    <button onclick="document.getElementById('service-modal').classList.remove('hidden')" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-all shadow-md hover:shadow-lg flex items-center space-x-2 active:scale-95 transform">
+                        <i class="fas fa-plus"></i>
+                        <span data-i18n="btn_register_service">Register Service</span>
+                    </button>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_name">Name</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">AppID</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_desc">Description</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_status">Status</th>
+                                <th class="px-6 py-3 text-right text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="services-table-body" class="bg-white divide-y divide-gray-200"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Deployments Section -->
+            <div id="section-deployments" class="space-y-6 hidden fade-in">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold text-gray-800" data-i18n="deployments_title">Deployment Management</h2>
+                    <button onclick="document.getElementById('deployment-modal').classList.remove('hidden')" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition-all shadow-md hover:shadow-lg flex items-center space-x-2 active:scale-95 transform">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span data-i18n="btn_publish">Publish Version</span>
+                    </button>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_version">Version</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_desc">Description</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_time">Time</th>
+                                <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_status">Status</th>
+                                <th class="px-6 py-3 text-right text-xs font-bold text-gray-500 uppercase tracking-wider" data-i18n="col_actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="deployments-table-body" class="bg-white divide-y divide-gray-200"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="section-settings" class="space-y-6 hidden fade-in">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-bold text-gray-800" data-i18n="settings_title">System Settings</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-200 hover:shadow-md transition-shadow">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-bell text-yellow-500 mr-2"></i>
+                            <span data-i18n="setting_alert_config">Alert Configuration</span>
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_alert_email">Alert Email</label>
+                                <input type="email" id="setting-alert-email" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_alert_threshold">Alert Threshold (Requests/min)</label>
+                                <input type="number" id="setting-alert-threshold" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all">
+                            </div>
+                            <div class="flex space-x-2 pt-2">
+                                <button onclick="saveSetting('alert-email', document.getElementById('setting-alert-email').value)" class="flex-1 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 shadow transition-all active:scale-95" data-i18n="btn_save_email">Save Email</button>
+                                <button onclick="saveSetting('alert-threshold', document.getElementById('setting-alert-threshold').value)" class="flex-1 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 shadow transition-all active:scale-95" data-i18n="btn_save_threshold">Save Threshold</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-200 hover:shadow-md transition-shadow">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-exchange-alt text-blue-500 mr-2"></i>
+                            <span data-i18n="setting_forward_config">Forward Configuration</span>
+                        </h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_timeout">Default Timeout (ms)</label>
+                                <input type="number" id="setting-timeout" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all">
+                            </div>
+                             <div class="pt-2">
+                                <button onclick="saveSetting('timeout', document.getElementById('setting-timeout').value)" class="w-full bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 shadow transition-all active:scale-95" data-i18n="btn_save">Save</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Add Route Modal -->
+    <div id="add-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden overflow-y-auto h-full w-full z-50 backdrop-blur-sm transition-all duration-300">
+        <div class="relative top-20 mx-auto p-6 border w-96 shadow-2xl rounded-xl bg-white scale-up">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-gray-900" data-i18n="modal_add_route">Add New Route</h3>
+                <button onclick="document.getElementById('add-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="add-route-form" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_route_id">Route ID</label>
+                    <input type="text" name="id" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                    <p class="text-xs text-gray-500 mt-1" data-i18n="hint_route_id">Unique identifier (e.g., user-service)</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_path_prefix">Path Prefix</label>
+                    <input type="text" name="path" required placeholder="/api/users" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_target_url">Target URL</label>
+                    <input type="url" name="target_url" required placeholder="http://localhost:3000" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_auth_type">Auth Type</label>
+                    <select name="auth_type" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 bg-white">
+                        <option value="none">None</option>
+                        <option value="apikey">API Key</option>
+                        <option value="jwt">JWT</option>
+                        <option value="aksk">AK/SK</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_valid_keys">Valid API Keys (comma separated)</label>
+                    <input type="text" name="valid_keys" placeholder="key1,key2" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_jwt_secret">JWT Secret</label>
+                    <input type="text" name="jwt_secret" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_ak">AK</label>
+                        <input type="text" name="ak" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_sk">SK</label>
+                        <input type="text" name="sk" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_rate_limit">Rate Limit (req/s)</label>
+                        <input type="number" name="rate_limit" min="0" step="0.1" placeholder="0 = unlimited" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_burst">Burst</label>
+                        <input type="number" name="burst" min="0" step="1" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_ip_whitelist">IP Whitelist (comma/CIDR)</label>
+                    <input type="text" name="ip_whitelist" placeholder="127.0.0.1,192.168.1.0/24" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_ip_blacklist">IP Blacklist (comma/CIDR)</label>
+                    <input type="text" name="ip_blacklist" placeholder="10.0.0.5" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2">
+                </div>
+                <div class="flex items-center space-x-2">
+                    <input type="checkbox" id="block-sql" name="block_sql_injection" class="rounded">
+                    <label for="block-sql" class="text-sm text-gray-700" data-i18n="lbl_block_sql_injection">Block SQL Injection</label>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_ai_provider">AI Provider</label>
+                        <select name="ai_provider" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 bg-white">
+                            <option value="">None</option>
+                            <option value="openai">OpenAI</option>
+                            <option value="deepseek">DeepSeek</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_ai_key">AI Key</label>
+                        <input type="text" name="ai_key" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2">
+                    </div>
+                </div>
+                <div class="pt-4 flex justify-end space-x-3">
+                    <button type="button" onclick="document.getElementById('add-modal').classList.add('hidden')" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors" data-i18n="btn_cancel">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-md transition-all active:scale-95" data-i18n="btn_create">Create Route</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Route Modal -->
+    <div id="edit-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden overflow-y-auto h-full w-full z-50 backdrop-blur-sm">
+        <div class="relative top-20 mx-auto p-6 border w-96 shadow-2xl rounded-xl bg-white scale-up">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-gray-900" data-i18n="modal_edit_route">Edit Route</h3>
+                <button onclick="document.getElementById('edit-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="edit-route-form" class="space-y-5">
+                <input type="hidden" id="edit-route-id">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_path_prefix">Path Prefix</label>
+                    <input type="text" id="edit-route-path" name="path" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_target_url">Target URL</label>
+                    <input type="url" id="edit-route-target" name="target_url" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_auth_type">Auth Type</label>
+                    <select name="auth_type" id="edit-auth-type" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 bg-white">
+                        <option value="none">None</option>
+                        <option value="apikey">API Key</option>
+                        <option value="jwt">JWT</option>
+                        <option value="aksk">AK/SK</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_valid_keys">Valid API Keys (comma separated)</label>
+                    <input type="text" name="valid_keys" id="edit-valid-keys" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_jwt_secret">JWT Secret</label>
+                    <input type="text" name="jwt_secret" id="edit-jwt-secret" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_ak">AK</label>
+                        <input type="text" name="ak" id="edit-ak" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_sk">SK</label>
+                        <input type="text" name="sk" id="edit-sk" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_rate_limit">Rate Limit (req/s)</label>
+                        <input type="number" name="rate_limit" id="edit-rate-limit" min="0" step="0.1" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_burst">Burst</label>
+                        <input type="number" name="burst" id="edit-burst" min="0" step="1" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_ip_whitelist">IP Whitelist (comma/CIDR)</label>
+                    <input type="text" name="ip_whitelist" id="edit-ip-whitelist" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_ip_blacklist">IP Blacklist (comma/CIDR)</label>
+                    <input type="text" name="ip_blacklist" id="edit-ip-blacklist" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2">
+                </div>
+                <div class="flex items-center space-x-2">
+                    <input type="checkbox" id="edit-block-sql" name="block_sql_injection" class="rounded">
+                    <label for="edit-block-sql" class="text-sm text-gray-700" data-i18n="lbl_block_sql_injection">Block SQL Injection</label>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_ai_provider">AI Provider</label>
+                        <select name="ai_provider" id="edit-ai-provider" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 bg-white">
+                            <option value="">None</option>
+                            <option value="openai">OpenAI</option>
+                            <option value="deepseek">DeepSeek</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_ai_key">AI Key</label>
+                        <input type="text" name="ai_key" id="edit-ai-key" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2">
+                    </div>
+                </div>
+                <div class="pt-4 flex justify-end space-x-3">
+                    <button type="button" onclick="document.getElementById('edit-modal').classList.add('hidden')" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors" data-i18n="btn_cancel">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-md transition-all active:scale-95" data-i18n="btn_save">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- API Modal -->
+    <div id="api-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden overflow-y-auto h-full w-full z-50 backdrop-blur-sm">
+        <div class="relative top-20 mx-auto p-6 border w-96 shadow-2xl rounded-xl bg-white scale-up">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-gray-900" id="api-modal-title" data-i18n="modal_add_api">Add New API</h3>
+                <button onclick="document.getElementById('api-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="api-form" class="space-y-5">
+                <input type="hidden" id="api-id">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_api_name">API Name</label>
+                    <input type="text" name="name" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_method">Method</label>
+                    <select name="method" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all bg-white">
+                        <option value="GET">GET</option>
+                        <option value="POST">POST</option>
+                        <option value="PUT">PUT</option>
+                        <option value="DELETE">DELETE</option>
+                        <option value="PATCH">PATCH</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_path">Path</label>
+                    <input type="text" name="path" required placeholder="/api/v1/resource" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_desc">Description</label>
+                    <textarea name="description" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_status">Status</label>
+                    <select name="status" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all bg-white">
+                        <option value="enabled">Enabled</option>
+                        <option value="disabled">Disabled</option>
+                    </select>
+                </div>
+                <div class="pt-4 flex justify-end space-x-3">
+                    <button type="button" onclick="document.getElementById('api-modal').classList.add('hidden')" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors" data-i18n="btn_cancel">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-md transition-all active:scale-95" data-i18n="btn_save">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 hidden px-6 py-4 rounded-xl shadow-2xl z-50 transition-all duration-300 transform translate-y-10 opacity-0 flex items-center space-x-3">
+        <i id="toast-icon" class="fas"></i>
+        <span id="toast-message" class="font-medium">Operation successful</span>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="user-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden overflow-y-auto h-full w-full z-50 backdrop-blur-sm">
+        <div class="relative top-20 mx-auto p-6 border w-96 shadow-2xl rounded-xl bg-white scale-up">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-gray-900" data-i18n="modal_add_user">Add New User</h3>
+                <button onclick="document.getElementById('user-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="add-user-form" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_username">Username</label>
+                    <input type="text" name="username" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_password">Password</label>
+                    <input type="password" name="password" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_role">Role</label>
+                    <select name="role" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all bg-white">
+                        <option value="viewer">Viewer</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="pt-4 flex justify-end space-x-3">
+                    <button type="button" onclick="document.getElementById('user-modal').classList.add('hidden')" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors" data-i18n="btn_cancel">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-md transition-all active:scale-95" data-i18n="btn_create_user">Create User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Service Modal -->
+    <div id="service-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden overflow-y-auto h-full w-full z-50 backdrop-blur-sm">
+        <div class="relative top-20 mx-auto p-6 border w-96 shadow-2xl rounded-xl bg-white scale-up">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-gray-900" data-i18n="modal_register_service">Register Service</h3>
+                <button onclick="document.getElementById('service-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="add-service-form" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_service_id">Service ID</label>
+                    <input type="text" name="id" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_service_name">Service Name</label>
+                    <input type="text" name="name" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_desc">Description</label>
+                    <textarea name="description" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_appid">AppID (Auto-generated)</label>
+                    <div class="flex space-x-2">
+                        <input type="text" name="app_id" id="service-appid" readonly class="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 shadow-sm border p-2 text-gray-500">
+                        <button type="button" onclick="generateAppCredentials()" class="mt-1 px-3 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 transition-colors">
+                            <i class="fas fa-sync"></i>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_appkey">AppKey (Auto-generated)</label>
+                    <input type="text" name="app_key" id="service-appkey" readonly class="mt-1 block w-full rounded-lg border-gray-300 bg-gray-50 shadow-sm border p-2 text-gray-500">
+                </div>
+                 <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_status">Status</label>
+                    <select name="status" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all bg-white">
+                        <option value="enabled">Enabled</option>
+                        <option value="disabled">Disabled</option>
+                    </select>
+                </div>
+                <div class="pt-4 flex justify-end space-x-3">
+                    <button type="button" onclick="document.getElementById('service-modal').classList.add('hidden')" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors" data-i18n="btn_cancel">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-md transition-all active:scale-95" data-i18n="btn_register">Register</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Deployment Modal -->
+    <div id="deployment-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 hidden overflow-y-auto h-full w-full z-50 backdrop-blur-sm">
+        <div class="relative top-20 mx-auto p-6 border w-96 shadow-2xl rounded-xl bg-white scale-up">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold text-gray-900" data-i18n="modal_publish">Publish Version</h3>
+                <button onclick="document.getElementById('deployment-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form id="deployment-form" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700" data-i18n="lbl_desc">Description</label>
+                    <textarea name="description" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm border p-2 h-24 focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all" data-i18n="hint_deploy_desc" placeholder="Describe what changed in this version..."></textarea>
+                </div>
+                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-lg">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-exclamation-triangle text-yellow-400"></i>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm text-yellow-700" data-i18n="warn_publish">
+                                Publishing will make all current Draft Routes and Services active.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="pt-4 flex justify-end space-x-3">
+                    <button type="button" onclick="document.getElementById('deployment-modal').classList.add('hidden')" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors" data-i18n="btn_cancel">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 shadow-md transition-all active:scale-95" data-i18n="btn_publish_now">Publish Now</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

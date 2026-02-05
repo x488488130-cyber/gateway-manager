@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  gateway:
+    # build: .  # 使用本地构建好的镜像，而非让 compose 自动构建
+    image: gateway-manager:latest
+    pull_policy: never # 强制使用本地镜像
+    container_name: gateway-manager
+    ports:
+      - "8080:8080" # Gateway Proxy
+      - "8081:8081" # Admin Dashboard
+    environment:
+      # Connect to the db service defined below
+      - GATEWAY_DB_DSN=postgres://postgres:password@db:5432/gateway?sslmode=disable
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  db:
+    image: postgres:15-alpine
+    container_name: gateway-postgres
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=gateway
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    ports:
+      - "5432:5432" # Optional: Expose DB locally for debugging
+
+volumes:
+  postgres_data:
